@@ -1,0 +1,15 @@
+{
+  "id": "C03",
+  "layer": "pure_code_no_web",
+  "subset": "full",
+  "request": "在工作区写 sort_csv.py，按 score 列降序排序 data.csv 并输出行数。",
+  "expected_status": "completed",
+  "seed_files": {},
+  "presearch": {
+    "context": "",
+    "source_ids": []
+  },
+  "requires_subagent": false,
+  "search_query": "",
+  "execution_mode": "free"
+}

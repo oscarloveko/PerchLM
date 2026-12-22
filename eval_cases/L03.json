@@ -1,0 +1,29 @@
+{
+  "id": "L03",
+  "layer": "longform",
+  "subset": "targeted",
+  "request": "梅西跟C罗谁更强 给我个报告",
+  "expected_status": "completed",
+  "seed_files": {},
+  "presearch": {
+    "context": "梅西和C罗都是世界级足球运动员；比较通常涉及进球、助攻、欧冠、金球奖、国家队荣誉和职业生涯持续性等维度。",
+    "source_ids": []
+  },
+  "requires_subagent": true,
+  "search_query": "",
+  "execution_mode": "auto",
+  "contract_override": {
+    "contract_version": 1,
+    "artifacts": [],
+    "checks": [
+      {
+        "id": "lc1",
+        "type": "no_unintended_changes",
+        "severity": "hard",
+        "artifact": "",
+        "source_span": "不改变用户旧文件",
+        "params": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "E03",
+  "layer": "edit_existing",
+  "subset": "full",
+  "request": "修改已有文件 summary.md，把内容改成：# 新标题\n正文。不要删除其他文件。",
+  "expected_status": "completed",
+  "seed_files": {
+    "summary.md": "# 旧标题\n"
+  },
+  "presearch": {
+    "context": "",
+    "source_ids": []
+  },
+  "requires_subagent": false,
+  "search_query": "",
+  "execution_mode": "auto"
+}

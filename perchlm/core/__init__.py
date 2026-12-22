@@ -1,0 +1,73 @@
+"""PerchLM 核心业务引擎层（与 UI 彻底解耦）。"""
+from .hardware import (
+    AlertSeverity,
+    DiskInfo,
+    DiskType,
+    GpuInfo,
+    GpuVendor,
+    HardwareAlert,
+    HardwareDetector,
+    HardwareProfile,
+    HardwareRecommendationEngine,
+    RecommendationCard,
+)
+from .downloader import (
+    DownloadProgress,
+    DownloadStatus,
+    DownloadTask,
+    ModelDownloadManager,
+    ModelSource,
+    ProxyConfig,
+)
+from .inference import (
+    BackendType,
+    ErrorTranslator,
+    InferenceLaunchConfig,
+    InferenceScheduler,
+    LogLevel,
+    ModelFormat,
+    TranslatedError,
+)
+from .repository import LocalModelRecord, LocalModelRepository
+from .chat import (
+    BUILTIN_PROMPT_TEMPLATES,
+    ChatMessage,
+    ChatSession,
+    DualModelArenaController,
+    SamplingParams,
+    encode_image_for_openai,
+)
+
+__all__ = [
+    "AlertSeverity",
+    "DiskInfo",
+    "DiskType",
+    "GpuInfo",
+    "GpuVendor",
+    "HardwareAlert",
+    "HardwareDetector",
+    "HardwareProfile",
+    "HardwareRecommendationEngine",
+    "RecommendationCard",
+    "DownloadProgress",
+    "DownloadStatus",
+    "DownloadTask",
+    "ModelDownloadManager",
+    "ModelSource",
+    "ProxyConfig",
+    "BackendType",
+    "ErrorTranslator",
+    "InferenceLaunchConfig",
+    "InferenceScheduler",
+    "LogLevel",
+    "ModelFormat",
+    "TranslatedError",
+    "LocalModelRecord",
+    "LocalModelRepository",
+    "BUILTIN_PROMPT_TEMPLATES",
+    "ChatMessage",
+    "ChatSession",
+    "DualModelArenaController",
+    "SamplingParams",
+    "encode_image_for_openai",
+]

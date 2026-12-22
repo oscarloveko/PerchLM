@@ -1,0 +1,17 @@
+{
+  "id": "E01",
+  "layer": "edit_existing",
+  "subset": "release",
+  "request": "修改已有文件 notes.txt，把内容改成：new value。不要删除其他文件。",
+  "expected_status": "completed",
+  "seed_files": {
+    "notes.txt": "old value"
+  },
+  "presearch": {
+    "context": "",
+    "source_ids": []
+  },
+  "requires_subagent": false,
+  "search_query": "",
+  "execution_mode": "auto"
+}

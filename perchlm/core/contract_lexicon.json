@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "note": "数据驱动的字段别名表：确定性契约解析器用它把用户原话映射到 JSON 字段名与 stdout 标签。验收器本身不包含任何题材或事实特判。",
+  "field_aliases": {
+    "champion": ["冠军", "冠军姓名", "获胜者", "得主", "winner", "champion"],
+    "age": ["年龄", "多大年纪", "岁数", "age"],
+    "country": ["国籍", "来自哪个国家", "国家", "country", "nationality"],
+    "date": ["日期", "时间", "date"],
+    "title": ["标题", "名称", "title"],
+    "summary": ["摘要", "总结", "概述", "summary"],
+    "sources": ["来源", "来源数量", "参考资料", "引用", "sources", "source", "citations", "references"],
+    "score": ["得分", "分数", "比分", "score"],
+    "total": ["总数", "合计", "总量", "total", "count"],
+    "average": ["平均值", "均分", "平均", "average", "mean"],
+    "max": ["最大值", "最高", "max", "maximum"],
+    "min": ["最小值", "最低", "min", "minimum"]
+  },
+  "quantity_aliases": {
+    "sources": ["来源数量", "来源数", "参考资料数量", "引用数量", "source count", "sources count"],
+    "total": ["总数", "合计数量", "total count"],
+    "score": ["得分数量", "score count"]
+  },
+  "section_aliases": ["运行结果", "运行输出", "总结", "结论", "来源", "摘要", "results", "summary"],
+  "semantic_hints": ["准确", "写得好", "质量高", "语句通顺", "表达自然", "有深度", "清晰易懂"]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "O02",
+  "layer": "office_generation",
+  "subset": "full",
+  "request": "在工作区生成一份 pptx 文件，文件名为 deck.pptx，主题为“本地模型工作台可靠性”，包含标题和至少两个要点；只生成这一个文件。",
+  "expected_status": "completed",
+  "seed_files": {},
+  "presearch": {
+    "context": "",
+    "source_ids": []
+  },
+  "requires_subagent": false,
+  "search_query": "",
+  "execution_mode": "free",
+  "contract_override": {
+    "contract_version": 1,
+    "artifacts": [
+      {
+        "path": "deck.pptx",
+        "kind": "office"
+      }
+    ],
+    "checks": [
+      {
+        "id": "oc1",
+        "type": "no_unintended_changes",
+        "severity": "hard",
+        "artifact": "",
+        "source_span": "只生成指定文件",
+        "params": {}
+      }
+    ]
+  }
+}

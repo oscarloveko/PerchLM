@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#102B3A"/>
+      <stop offset="0.55" stop-color="#0A1B27"/>
+      <stop offset="1" stop-color="#06121B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1FCBEA" stop-opacity="0.26"/>
+      <stop offset="0.6" stop-color="#0A9FBE" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#0A9FBE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bird" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#A4FCFF"/>
+      <stop offset="0.45" stop-color="#42E1F6"/>
+      <stop offset="1" stop-color="#0FA3C2"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#19B8D5"/>
+      <stop offset="1" stop-color="#087C99"/>
+    </linearGradient>
+    <linearGradient id="branch" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0D91AD"/>
+      <stop offset="0.5" stop-color="#37E4F7"/>
+      <stop offset="1" stop-color="#0D91AD"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24C3DD"/>
+      <stop offset="1" stop-color="#0E809B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- App tile -->
+  <rect x="28" y="28" width="968" height="968" rx="220" fill="url(#bg)"/>
+  <rect x="28" y="28" width="968" height="968" rx="220" fill="none" stroke="#1C6C82" stroke-width="7" opacity="0.85"/>
+  <rect x="42" y="42" width="940" height="940" rx="208" fill="none" stroke="#2AD8F0" stroke-width="2" opacity="0.18"/>
+
+  <!-- Soft cyan glow behind the mark -->
+  <circle cx="548" cy="515" r="360" fill="url(#glow)"/>
+
+  <!-- Circuit legs under the perch -->
+  <g stroke="url(#pin)" stroke-width="17" stroke-linecap="round">
+    <path d="M 512 724 L 512 772"/>
+    <path d="M 676 724 L 676 772"/>
+  </g>
+  <g fill="#26CFE8">
+    <circle cx="512" cy="792" r="19"/>
+    <circle cx="676" cy="792" r="19"/>
+  </g>
+  <g fill="#0A2431">
+    <circle cx="512" cy="792" r="8"/>
+    <circle cx="676" cy="792" r="8"/>
+  </g>
+
+  <!-- Tail sits behind the branch -->
+  <path d="M 486 616 C 435 668 365 738 296 790 C 360 814 457 782 540 694 Z" fill="url(#tail)"/>
+
+  <!-- Perch rail (top edge of a chip) -->
+  <rect x="236" y="686" width="568" height="42" rx="21" fill="url(#branch)"/>
+  <rect x="236" y="686" width="568" height="12" rx="6" fill="#9CF8FF" opacity="0.22"/>
+
+  <!-- Bird body, head and beak -->
+  <ellipse cx="548" cy="518" rx="156" ry="176" fill="url(#bird)"/>
+  <circle cx="616" cy="348" r="90" fill="url(#bird)"/>
+  <path d="M 684 335 L 768 359 L 684 384 Z" fill="#8DF9FF"/>
+
+  <!-- Wing and eye -->
+  <path d="M 584 430 C 512 470 490 566 527 638 C 581 609 631 520 620 449 Z" fill="#0A8FA9" opacity="0.5"/>
+  <circle cx="639" cy="331" r="13" fill="#06131C"/>
+
+  <!-- Small highlight on the head -->
+  <path d="M 565 294 C 586 278 612 272 637 278" fill="none" stroke="#D6FFFF" stroke-width="9" stroke-linecap="round" opacity="0.45"/>
+</svg>

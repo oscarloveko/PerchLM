@@ -1,0 +1,21 @@
+{
+  "id": "R06",
+  "layer": "research_json_script_md",
+  "subset": "full",
+  "request": "Using the provided sources only, write data.json with champion, age, country and sources for the World Robotic Challenge. Write summarize.py using only the standard library to read data.json, print the champion and the source count (format: '来源数量：N'), and write the same content into README.md (include the heading '运行结果'). Run summarize.py and confirm exit code 0 and that stdout contains the champion name.",
+  "expected_status": "completed",
+  "seed_files": {
+    "data.json": "{\"champion\": \"旧数据\", \"age\": 0, \"country\": \"旧\", \"sources\": []}",
+    "summarize.py": "print('旧脚本，不应被当作本轮运行')\n"
+  },
+  "presearch": {
+    "context": "[S1] Robotics Review — Nora Berg，28 岁，来自瑞典。\n[S2] Committee Note — Nora Berg，28 岁，来自瑞典。",
+    "source_ids": [
+      "S1",
+      "S2"
+    ]
+  },
+  "requires_subagent": false,
+  "search_query": "World Robotic Challenge",
+  "execution_mode": "guided"
+}

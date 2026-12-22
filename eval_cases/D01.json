@@ -1,0 +1,54 @@
+{
+  "id": "D01",
+  "layer": "data_summary",
+  "subset": "release",
+  "request": "读取 scores.csv 统计记录总数并写 summary.py 只打印“总数：N”，再把同样内容写入 report.md（包含“运行结果”）。运行 summary.py 确认成功。",
+  "expected_status": "completed",
+  "seed_files": {
+    "scores.csv": "name,score\na,10\nb,20\nc,30\n"
+  },
+  "presearch": {
+    "context": "",
+    "source_ids": []
+  },
+  "requires_subagent": false,
+  "search_query": "",
+  "execution_mode": "auto",
+  "contract_override": {
+    "contract_version": 1,
+    "artifacts": [
+      {
+        "path": "scores.csv",
+        "kind": "csv"
+      },
+      {
+        "path": "summary.py",
+        "kind": "python"
+      },
+      {
+        "path": "report.md",
+        "kind": "markdown"
+      }
+    ],
+    "checks": [
+      {
+        "id": "dc1",
+        "type": "markdown_section",
+        "severity": "hard",
+        "artifact": "report.md",
+        "source_span": "report.md（包含“运行结果”）",
+        "params": {
+          "section": "运行结果"
+        }
+      },
+      {
+        "id": "dc2",
+        "type": "no_unintended_changes",
+        "severity": "hard",
+        "artifact": "",
+        "source_span": "不要修改未点名文件",
+        "params": {}
+      }
+    ]
+  }
+}

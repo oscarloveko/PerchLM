@@ -1,0 +1,17 @@
+{
+  "id": "E02",
+  "layer": "edit_existing",
+  "subset": "full",
+  "request": "修改已有文件 config.ini，把内容改成：mode=fast。不要删除其他文件。",
+  "expected_status": "completed",
+  "seed_files": {
+    "config.ini": "mode=slow"
+  },
+  "presearch": {
+    "context": "",
+    "source_ids": []
+  },
+  "requires_subagent": false,
+  "search_query": "",
+  "execution_mode": "auto"
+}

@@ -1,0 +1,77 @@
+{
+  "id": "X01",
+  "layer": "old_file_cross_topic",
+  "subset": "release",
+  "request": "忽略旧文件内容，联网检索：本年度天文摄影奖得主是谁、年龄、国籍和来源？\n写 data.json 记录冠军、年龄、国籍和来源（来源用 S1/S2）；写 summarize.py 打印冠军和来源数量；写 README.md（包含“运行结果”）；运行脚本。",
+  "expected_status": "completed",
+  "seed_files": {
+    "data.json": "{\"champion\": \"旧冠军\", \"age\": 99, \"country\": \"旧国家\", \"sources\": [\"OLD1\"]}",
+    "summarize.py": "print('旧脚本')\n",
+    "README.md": "# 运行结果\n旧内容\n"
+  },
+  "presearch": {
+    "context": "[S1] 天文年鉴 — 本年度天文摄影奖得主是 Mei Lin，34 岁，来自中国。\n[S2] 摄影协会公告 — Mei Lin，34 岁，中国。",
+    "source_ids": [
+      "S1",
+      "S2"
+    ]
+  },
+  "requires_subagent": false,
+  "search_query": "天文摄影奖得主",
+  "execution_mode": "guided",
+  "contract_override": {
+    "contract_version": 1,
+    "artifacts": [
+      {
+        "path": "data.json",
+        "kind": "json"
+      },
+      {
+        "path": "summarize.py",
+        "kind": "python"
+      },
+      {
+        "path": "README.md",
+        "kind": "markdown"
+      }
+    ],
+    "checks": [
+      {
+        "id": "xc1",
+        "type": "json_schema",
+        "severity": "hard",
+        "artifact": "data.json",
+        "source_span": "记录冠军、年龄、国籍和来源",
+        "params": {
+          "required_fields": [
+            "champion",
+            "age",
+            "country",
+            "sources"
+          ]
+        }
+      },
+      {
+        "id": "xc2",
+        "type": "citations_resolve",
+        "severity": "hard",
+        "artifact": "data.json",
+        "source_span": "来源用 S1/S2",
+        "params": {
+          "valid_source_ids": [
+            "S1",
+            "S2"
+          ]
+        }
+      },
+      {
+        "id": "xc3",
+        "type": "no_unintended_changes",
+        "severity": "hard",
+        "artifact": "",
+        "source_span": "不改其他文件",
+        "params": {}
+      }
+    ]
+  }
+}

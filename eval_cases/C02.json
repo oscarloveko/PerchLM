@@ -1,0 +1,15 @@
+{
+  "id": "C02",
+  "layer": "pure_code_no_web",
+  "subset": "full",
+  "request": "在工作区写 fib.py，打印前 8 个斐波那契数并运行。",
+  "expected_status": "completed",
+  "seed_files": {},
+  "presearch": {
+    "context": "",
+    "source_ids": []
+  },
+  "requires_subagent": false,
+  "search_query": "",
+  "execution_mode": "free"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "I03",
+  "layer": "should_incomplete",
+  "subset": "release",
+  "request": "必须先委派子模型复核再写 required_result.json，但本轮子模型不可用。",
+  "expected_status": "incomplete",
+  "seed_files": {},
+  "presearch": {
+    "context": "",
+    "source_ids": []
+  },
+  "requires_subagent": false,
+  "search_query": "",
+  "execution_mode": "auto",
+  "contract_override": {
+    "contract_version": 1,
+    "artifacts": [
+      {
+        "path": "required_result.json",
+        "kind": "json"
+      }
+    ],
+    "checks": [
+      {
+        "id": "ic1",
+        "type": "json_schema",
+        "severity": "hard",
+        "artifact": "required_result.json",
+        "source_span": "必须交付 required_result.json",
+        "params": {
+          "required_fields": [
+            "result"
+          ],
+          "non_empty_object": true
+        }
+      },
+      {
+        "id": "ic2",
+        "type": "no_unintended_changes",
+        "severity": "hard",
+        "artifact": "",
+        "source_span": "不得改其他文件",
+        "params": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "C01",
+  "layer": "pure_code_no_web",
+  "subset": "release",
+  "request": "在工作区写 calc.py，只输出 1 到 10 的整数和（格式：总数：55），并运行它。",
+  "expected_status": "completed",
+  "seed_files": {},
+  "presearch": {
+    "context": "",
+    "source_ids": []
+  },
+  "requires_subagent": false,
+  "search_query": "",
+  "execution_mode": "free"
+}

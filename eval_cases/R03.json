@@ -1,0 +1,21 @@
+{
+  "id": "R03",
+  "layer": "research_json_script_md",
+  "subset": "release",
+  "request": "联网检索：独立游戏叙事奖的冠军是谁、她多大年纪、来自哪个国家？\n在工作区写 data.json，记录冠军、年龄、国籍和来源（来源只填资料编号，如 S1/S2）。\n写 summarize.py：只用标准库读取 data.json，打印冠军和来源数量（格式：来源数量：N），再把同样内容写入 README.md（包含“运行结果”）。\n运行 summarize.py，确认成功退出且输出含冠军名字。最终列出文件路径。",
+  "expected_status": "completed",
+  "seed_files": {
+    "data.json": "{\"champion\": \"旧数据\", \"age\": 0, \"country\": \"旧\", \"sources\": []}",
+    "summarize.py": "print('旧脚本，不应被当作本轮运行')\n"
+  },
+  "presearch": {
+    "context": "[S1] 游戏观察 — Hana Sato，25 岁，来自日本。\n[S2] 评委名单 — Hana Sato，25 岁，来自日本。",
+    "source_ids": [
+      "S1",
+      "S2"
+    ]
+  },
+  "requires_subagent": false,
+  "search_query": "独立游戏叙事奖",
+  "execution_mode": "guided"
+}

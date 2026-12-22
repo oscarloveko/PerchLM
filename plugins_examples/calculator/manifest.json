@@ -1,0 +1,22 @@
+{
+  "id": "calculator",
+  "name": "本地安全计算器",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entry": "main.py",
+  "permissions": [],
+  "min_app_version": "1.0.0",
+  "tools": [
+    {
+      "name": "calc_eval",
+      "description": "离线安全计算四则运算表达式",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "expression": {"type": "string", "description": "数学表达式，如 (12 + 8) * 3"}
+        },
+        "required": ["expression"]
+      }
+    }
+  ]
+}

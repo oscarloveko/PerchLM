@@ -1,0 +1,35 @@
+﻿name: PerchLM CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: ["3.12"]
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Unit tests (contract/ledger/staging/security/model-library/recipe regression)
+        run: python -m unittest discover -s tests -v
+      - name: Fake OpenAI gateway acceptance (13 checks)
+        run: python tools/fake_gateway_acceptance.py
+      - name: Scripted fault-injection eval (false_completed must be 0)
+        run: python tools/real_model_eval.py --fake
+      - name: Diagnostics metrics report
+        run: python tools/metrics_report.py
