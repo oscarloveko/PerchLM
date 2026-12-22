@@ -3,6 +3,8 @@
 **Windows 本地模型工作台**：把「下载模型 → 判断这台电脑能不能跑 → 聊天或让它干活 → 产出文件并自证做完」塞进一个本地桌面程序。模型、对话、产出文件全部留在本机，**无账号、无遥测、离线可用**。
 
 > 当前版本 **v4.2.2** · Windows 10/11 · Python + PySide6/Qt · 内置 llama.cpp（Vulkan 后端）
+>
+> 产品介绍页：<https://oscarloveko.github.io/PerchLM/>
 
 ![对话页（默认简洁视图）](docs/images/02_chat_success_simple.png)
 
