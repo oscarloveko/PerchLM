@@ -803,6 +803,9 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
             legacy_panel.hide()
         if hasattr(self, "kit_drawer") and self.kit_drawer is not None:
             self.kit_drawer.setVisible(self.advanced_mode)
+            if self.advanced_mode:
+                # 抽屉刚显示时滚动区可能停在半行位置（顶部温度行被裁）：归零到最顶
+                QTimer.singleShot(0, self._reset_drawer_scroll)
         for attr in (
             "scope_banner", "_advanced_opt_widget", "_advanced_collab_widget",
             "_advanced_file_widget", "_advanced_project_widget", "collab_hint", "auto_file_hint",
@@ -821,6 +824,22 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
             scroll.updateGeometry()
         self._apply_narrow_layout()
         self._render_chat()
+
+    def _reset_drawer_scroll(self) -> None:
+        drawer = getattr(self, "kit_drawer", None)
+        if drawer is None:
+            return
+        try:
+            from PySide6.QtWidgets import QScrollArea
+
+            for area in drawer.findChildren(QScrollArea):
+                area.ensureVisible(0, 0)
+                area.verticalScrollBar().setValue(0)
+            for spin in (getattr(drawer, "temperature", None), getattr(drawer, "top_p", None)):
+                if spin is not None:
+                    spin.clearFocus()
+        except Exception:
+            pass
 
     def _chat_mode_options(self) -> Dict[str, Any]:
         return {
@@ -910,9 +929,13 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
             self.deep_think_cb.setChecked(bool(opts.get("deep_think")))
             self.project_cb.setChecked(bool(opts.get("project")))
             self.collab_cb.setChecked(bool(opts.get("collab", False)))
-            idx = self.auto_file_cb.findData(str(opts.get("auto_file") or ""))
-            if idx >= 0:
-                self.auto_file_cb.setCurrentIndex(idx)
+            _want_auto = str(opts.get("auto_file") or "")
+            for _i in range(self.auto_file_cb.count()):
+                # findData("") 在 Qt 里会误匹配第 0 项（auto）；这里必须逐项按空串比对，
+                # 否则会话里存的“只显示文字”会被还原成“自动识别”。
+                if str(self.auto_file_cb.itemData(_i) or "") == _want_auto:
+                    self.auto_file_cb.setCurrentIndex(_i)
+                    break
             mode_idx = self.mode_cb.findData(mode)
             if mode_idx >= 0:
                 self.mode_cb.setCurrentIndex(mode_idx)
@@ -1026,7 +1049,20 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
                         self.collab_model_cb.setCurrentIndex(index)
                         break
             elif key == "file_output":
-                self.auto_file_cb.setCurrentIndex(1 if "自动" in str(value) else 0)
+                # 抽屉文案「自动生成 Word/PPT/报告」= auto_file_cb 的 data "auto"（自动识别），
+                # 「只显示文字」= data ""。旧实现用 index 1/0 映射，恰好把「自动」落到“只显示文字”。
+                target = "auto" if "自动" in str(value) else ""
+                # 逐项按 itemData 比较：findData("") 在 Qt 里会误匹配到第 0 项（auto）
+                hit = -1
+                for _i in range(self.auto_file_cb.count()):
+                    if str(self.auto_file_cb.itemData(_i) or "") == target:
+                        hit = _i
+                        break
+                if hit >= 0:
+                    self.auto_file_cb.setCurrentIndex(hit)
+                    # 同步写回当前会话的 UI 选项并保存，否则重开应用后还原成旧的“只显示文字”
+                    self._apply_ui_to_session(self._get_session())
+                    self.save_sessions()
             elif key == "exec_mode":
                 mapping = {"自动（推荐）": 0, "自由执行": 1, "引导执行": 2}
                 index = mapping.get(str(value))
@@ -1698,6 +1734,16 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
         sid = self._request_session_id
         final_answer = str(getattr(result, "final_answer", "") or "").strip()
         reason = str(getattr(result, "stopped_reason", "") or "completed")
+        # 已提交到工作区的真实产物 → 统一用【已生成文件】标记带回 UI（与长文阶段机同一通路）。
+        # 长文标记里如果是暂存路径，按文件名替换为正式工作区的已提交路径。
+        try:
+            committed = [str(p) for p in (getattr(result, "committed_files", None) or [])]
+            if committed and reason == "completed":
+                from perchlm.ui.pages.chat_message_rendering import attach_committed_files
+
+                final_answer = attach_committed_files(final_answer, committed)
+        except Exception:
+            pass
         self._collab_append(token, "══════ 最终回答（主模型）══════\n" + (final_answer or "（空）") + f"\n结束原因：{reason}")
         placeholder = self._collab_placeholder
         placeholder.sources = [
@@ -2468,9 +2514,15 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
 
     def _on_chat_anchor_clicked(self, url: QUrl) -> None:
         scheme = url.scheme()
-        if scheme in ("openfile", "openfolder"):
+        path = url.path()
+        # Kit 卡片按钮传 QUrl("retry_simple:3")：Qt 会把无 // 的串当成相对路径（scheme 为空、
+        # path 为整串），所有分支都会静默落空。这里统一从原始串还原 scheme/path。
+        if not scheme and ":" in path:
+            # 注意：QUrl("retry_same:1").toString() 是空串，原始串只在 path() 里
+            scheme, _, path = path.partition(":")
+        if scheme in ("openfile", "openfolder", "openwith"):
             try:
-                parts = url.path().split(":")
+                parts = path.split(":")
                 idx = int(parts[0])
                 file_idx = int(parts[1]) if len(parts) > 1 and parts[1] else 0
             except ValueError:
@@ -2485,19 +2537,28 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
             target = Path(paths[file_idx])
             if scheme == "openfile":
                 if not target.is_file():
-                    QMessageBox.information(self, "文件不存在", str(target))
+                    QMessageBox.information(self, "文件已不在原位置", "文件已不在原位置，可能被移动或删除了。")
                     return
                 QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
                 return
-            folder = target if target.is_dir() else target.parent
-            if not folder.is_dir():
-                QMessageBox.information(self, "文件所在位置不存在", str(folder))
+            if scheme == "openwith":
+                if not target.is_file():
+                    QMessageBox.information(self, "文件已不在原位置", "文件已不在原位置，可能被移动或删除了。")
+                    return
+                from perchlm.ui.pages.file_actions import open_with_dialog
+
+                open_with_dialog(target)
                 return
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+            if not target.exists():
+                QMessageBox.information(self, "文件已不在原位置", "文件已不在原位置，可能被移动或删除了。")
+                return
+            from perchlm.ui.pages.file_actions import reveal_in_explorer
+
+            reveal_in_explorer(target)
             return
         if scheme == "reason":
             try:
-                idx = int(url.path())
+                idx = int(path)
             except ValueError:
                 return
             s = self._get_session()
@@ -2511,7 +2572,7 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
             return
         if scheme in ("details", "copydetails"):
             try:
-                idx = int(url.path())
+                idx = int(path)
             except ValueError:
                 return
             s = self._get_session()
@@ -2521,23 +2582,28 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
             if scheme == "details":
                 if key in self._run_details_expanded:
                     self._run_details_expanded.discard(key)
+                    self._render_chat()
                 else:
                     self._run_details_expanded.add(key)
-                self._render_chat()
+                    self._render_chat()
+                    # 展开后滚动定位到该条消息的运行详情区
+                    QTimer.singleShot(
+                        0, lambda: self.chat_display.scrollToAnchor(f"rundetails-{idx}")
+                    )
             else:
                 QApplication.clipboard().setText(str(s.messages[idx].content or ""))
-                self.web_status_lbl.setText("运行详情已复制到剪贴板")
+                self.web_status_lbl.setText("原始运行日志已复制到剪贴板")
             return
         if scheme in ("retry_simple", "retry_same"):
             try:
-                idx = int(url.path())
+                idx = int(path)
             except ValueError:
                 return
             self._retry_from_message(idx, simplified=(scheme == "retry_simple"))
             return
         if scheme in ("sources", "feedback", "save"):
             try:
-                idx = int(url.path())
+                idx = int(path)
             except ValueError:
                 return
             s = self._get_session()
@@ -2571,9 +2637,31 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
         if simplified:
             self.collab_cb.setChecked(False)
             self.deep_think_cb.setChecked(False)
+            prompt = self._simplify_retry_prompt(prompt)
             self._sync_mode_from_options()
         self.prompt_input.setPlainText(prompt)
         self._on_send()
+        if simplified:
+            # 界面明示简化后的任务描述（新用户气泡里同样是这段改写后的请求）
+            first_line = prompt.splitlines()[0] if prompt else ""
+            self.web_status_lbl.setText("已按简化任务重试：" + first_line[:160])
+
+    def _simplify_retry_prompt(self, prompt: str) -> str:
+        """简化任务重试：缩短篇幅、降低产出要求（只改写要发送的请求文本，不动后端语义）。"""
+        text = " ".join(str(prompt or "").split())
+        # 1) 显式字数要求压到 200 字以内（如“400 字”“不少于 1200 字”）
+        text = re.sub(r"(?:不少于|至少|大约|约|共|写)?\s*\d+\s*(?:字|词|words?)", "200字以内", text)
+        # 2) 文件/排版类产出要求，改成只给文字稿
+        text = re.sub(r"[（(]\s*(?:Word|word|PPT|Excel|docx|pptx)[^）)]*[）)]", "", text)
+        text = re.sub(
+            r"(?:生成|输出|导出|整理成|写成|做成)(?:一份|一个)?\s*(?:Word|word|PPT|Excel|docx|pptx)?\s*(?:报告|文档|文件|表格|演示|总结)?",
+            "直接写出简短文字稿",
+            text,
+        )
+        text = re.sub(r"(?:按章节|分章节|按小节|详细展开|逐章)", "列 3–5 条要点", text)
+        if len(text) > 240:
+            text = text[:240].rstrip("，、；;,. ") + "…"
+        return text + "\n\n（简化任务：缩短篇幅、只保留核心要点，直接给出文字稿，不生成文件、不调用工具。）"
 
     def _show_sources_dialog(self, sources: List[Dict[str, str]]) -> None:
         dlg = QDialog(self)
@@ -3686,6 +3774,16 @@ class ChatPage(ChatViewBuildersMixin, ChatMessageRenderingMixin, QWidget):
             _diag_export(False, error=str(exc)[:200])
             return
         _diag_export(True, path=str(path))
+        try:
+            # 自动导出成功后写回【已生成文件】标记：对话区 Kit 文件卡只认这个标记（真实路径）。
+            # 没这一步就只剩旧的 QMessageBox，消息区没有文件卡。
+            old = str(getattr(msg, "content", "") or "")
+            if "【已生成文件】" not in old:
+                msg.content = old.rstrip() + f"\n\n【已生成文件】{path}"
+                self.save_sessions()
+                self._render_chat()
+        except Exception:
+            pass
         self._offer_generated_file(path)
 
     def _offer_generated_file(self, path: Path) -> None:

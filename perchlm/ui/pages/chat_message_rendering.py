@@ -65,6 +65,25 @@ def sanitize_visible_text(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", out).strip()
 
 
+_STATUS_WORDS = re.compile(
+    r"\b(completed|incomplete|error|fallback|aborted|max_steps|repeated_tool_call|repaired|running)\b"
+)
+
+
+def render_run_details_html(raw: str) -> str:
+    """可见的运行详情：路径→文件名、英文状态→人话、Markdown 正常渲染。
+
+    原始日志不进可见区（只留在「复制运行详情」的剪贴板内容里）。
+    """
+    return markdown_lite.to_html(humanize_visible_text(raw))
+
+
+def humanize_visible_text(text: str) -> str:
+    """可见区人话化（高级/简洁一致）：路径→文件名，英文状态词→中文标签。"""
+    cleaned = sanitize_visible_text(str(text or ""))
+    return _STATUS_WORDS.sub(lambda m: STATUS_LABELS.get(m.group(1), m.group(1)), cleaned)
+
+
 def generated_file_paths(content: str) -> List[str]:
     paths: List[str] = []
     for raw in re.findall(r"【已生成文件】\s*([^\r\n]+)", str(content or "")):
@@ -78,6 +97,31 @@ def generated_file_path(content: str) -> str:
     """从阶段机/工作区最终回答中取最后一个【已生成文件】路径。"""
     matches = generated_file_paths(content)
     return matches[-1] if matches else ""
+
+
+def attach_committed_files(final_answer: str, committed: "list[str]") -> str:
+    """把本轮已提交到工作区的真实产物路径写入最终回答的【已生成文件】标记。
+
+    自由工具循环的提交产物只记录在运行清单里；长文阶段机的标记是暂存路径。
+    这里按文件名把暂存标记换成正式路径，并补齐缺失标记。只改显示的文本，
+    是否提交由后端验收决定（调用方只在 completed 时调用）。
+    """
+    text = str(final_answer or "")
+    files = [str(p) for p in (committed or []) if str(p).strip()]
+    if not files:
+        return text
+    by_name = {Path(p).name: p for p in files}
+
+    def _fix_marker(match):
+        raw_path = match.group(1).strip()
+        return "【已生成文件】" + by_name.get(Path(raw_path).name, raw_path)
+
+    text = re.sub(r"【已生成文件】\s*([^\r\n]+)", _fix_marker, text)
+    present = {Path(p).name for p in generated_file_paths(text)}
+    extra = [p for p in files if Path(p).name not in present]
+    if extra:
+        text += "\n\n" + "\n".join(f"【已生成文件】{p}" for p in extra)
+    return text
 
 
 def _human_size(size: int) -> str:
@@ -221,7 +265,7 @@ class ChatMessageRenderingMixin:
         from PySide6.QtCore import QUrl
 
         from perchlm.ui.components import FailureCard as KitFailureCard
-        from perchlm.ui.components import FileResultCard as KitFileResultCard
+        from perchlm.ui.pages.file_result_card_ex import FileResultCardEx as KitFileResultCard
 
         msg = session.messages[idx]
         raw = str(getattr(msg, "content", "") or "")
@@ -244,7 +288,11 @@ class ChatMessageRenderingMixin:
                 self.kit_steps.show()
                 shown = True
 
-        for file_idx, raw_path in enumerate(generated_file_paths(raw)[:2]):
+        # 失败卡原因同样走人话：英文状态→中文、绝对路径→文件名（高级/简洁一致）
+        reason = message_failure_reason(humanize_visible_text(str(getattr(msg, "warning", "") or "")), parsed)
+        # 验收失败/未提交的轮次不出现文件卡（避免把暂存区未交付文件当成交付）
+        file_paths = [] if (reason or is_failed_status(str(parsed.get("status") or ""))) else generated_file_paths(raw)
+        for file_idx, raw_path in enumerate(file_paths):
             path = Path(raw_path)
             card = KitFileResultCard(path.name or raw_path, generated_file_meta(path))
             card.open_file.connect(
@@ -257,11 +305,15 @@ class ChatMessageRenderingMixin:
                     QUrl(f"openfolder:{i}:{k}")
                 )
             )
+            card.open_with.connect(
+                lambda _checked=False, i=idx, k=file_idx: self._on_chat_anchor_clicked(
+                    QUrl(f"openwith:{i}:{k}")
+                )
+            )
             self.kit_file_slot.addWidget(card)
             self._kit_cards.append(card)
             shown = True
 
-        reason = message_failure_reason(str(getattr(msg, "warning", "") or ""), parsed)
         if reason:
             card = KitFailureCard(reason)
             card.retry_simple.connect(
@@ -276,6 +328,10 @@ class ChatMessageRenderingMixin:
             self.kit_failure_slot.addWidget(card)
             self._kit_cards.append(card)
             shown = True
+            if self._is_busy():
+                # 执行中防重复点击：重试按钮整体置灰，本轮结束/新结果到达后重建
+                card.setEnabled(False)
+                card.setToolTip("正在执行，请等待本轮结束")
 
         if shown:
             strip.show()
@@ -367,13 +423,14 @@ class ChatMessageRenderingMixin:
                 key = (s.session_id, idx)
                 expanded = advanced or key in getattr(self, "_run_details_expanded", set())
                 details_html = (
+                    f"<a name='rundetails-{idx}'></a>"
                     f"<div style='margin-top:6px;'><a href='details:{idx}' style='color:{_C_FAINT};font-size:11px;text-decoration:none;'>"
                     f"{'▾ 运行详情（收起）' if expanded else '▸ 运行详情'}</a></div>"
                 )
                 if expanded:
                     details_html += (
-                        f"<div style='margin-top:4px; padding:7px 9px; border-left:3px solid {_C_BORDER}; background-color:{_C_PANEL}; color:{_C_MUTED}; font-size:11px; font-family:Consolas,monospace;'>"
-                        + html.escape(raw).replace("\n", "<br>") +
+                        f"<div style='margin-top:4px; padding:7px 9px; border-left:3px solid {_C_BORDER}; background-color:{_C_PANEL}; color:{_C_MUTED}; font-size:11px;'>"
+                        + render_run_details_html(raw) +
                         f"<br><a href='copydetails:{idx}' style='color:{_C_ACCENT};font-size:11px;text-decoration:none;'>📋 复制运行详情</a></div>"
                     )
             bubble = ""
@@ -392,10 +449,8 @@ class ChatMessageRenderingMixin:
                     "📄 生成文件</a>"
                 )
             file_card = render_generated_files(idx, raw) if not is_user else ""
-            warning_text = str(getattr(m, "warning", "") or "")
-            if not advanced:
-                for _code, _label in STATUS_LABELS.items():
-                    warning_text = warning_text.replace(_code, _label)
+            # 可见警告一律人话化（高级模式也不露 incomplete/完整路径）；原始日志只在「复制运行详情」
+            warning_text = humanize_visible_text(str(getattr(m, "warning", "") or ""))
             warning_html = ""
             if not is_user and warning_text:
                 warning_html = (

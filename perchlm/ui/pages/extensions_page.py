@@ -596,6 +596,21 @@ class _AgentWorker(QThread):
         self.active_orchestrator = orch
         try:
             result = orch.run()
+            try:
+                # 交付文件卡的数据通路：验收通过并已提交的产物，把正式工作区路径带回 UI。
+                # 只读运行清单（commit_report），不改验收/提交逻辑。
+                manifest = getattr(orch, "manifest", None) or {}
+                commit = manifest.get("commit") or {}
+                committed = list(commit.get("committed") or [])
+                workspace = str(manifest.get("workspace_dir") or self.workspace_dir or "")
+                if (
+                    committed
+                    and workspace
+                    and str(getattr(result, "stopped_reason", "")) == "completed"
+                ):
+                    result.committed_files = [str(Path(workspace) / name) for name in committed]
+            except Exception:
+                pass
         finally:
             self.active_orchestrator = None
         self.active_strategy = str(getattr(result, "execution_strategy", "") or "")

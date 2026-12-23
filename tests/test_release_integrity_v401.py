@@ -1,4 +1,4 @@
-"""v4.0.1 交付回归：发布门计数、评测留证、SHA 与版本绑定。"""
+﻿"""v4.0.1 交付回归：发布门计数、评测留证、SHA 与版本绑定。"""
 
 from __future__ import annotations
 
@@ -34,7 +34,9 @@ class TestReleaseIntegrity(unittest.TestCase):
         self.assertIn('"ui_shots"', src)
 
     def test_version_is_patched_after_delivery_fixes(self) -> None:
-        self.assertGreaterEqual(tuple(int(x) for x in APP_VERSION.split(".")), (4, 0, 1))
+        import re as _re
+        _nums = [int(x) for x in _re.findall(r"\d+", APP_VERSION)[:3]]
+        self.assertGreaterEqual(tuple(_nums), (4, 0, 1))
 
     def test_real_eval_rows_archive_manifest_inside_eval_dir(self) -> None:
         src = (Path(__file__).resolve().parents[1] / "tools" / "real_model_eval.py").read_text(encoding="utf-8")

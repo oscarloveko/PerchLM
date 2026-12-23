@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 
-APP_VERSION = "4.2.2"
+APP_VERSION = "4.2.4"
 DEFAULT_APP_HOME = Path.home() / ".perchlm"
 LEGACY_APP_HOME = Path.home() / ".localaibox"
 DEFAULT_API_KEY = "perchlm-local-key"
