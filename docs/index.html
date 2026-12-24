@@ -560,7 +560,7 @@
       <span>exe 已打包 <b>约 113 MB</b>，SHA256 见 Release</span>
       <span>1280 逻辑宽下抽屉完整、无横向滚动（探针验证）</span>
     </div>
-    <p style="color:var(--ink-2);font-size:13.5px;margin:12px 0 0">没通过的那 1 项是插件启用开关——验证机器上没装插件，未实测。真实模型启动/对话本轮用回调验证、未真机跑，见下方如实说明。</p>
+    <p style="color:var(--ink-2);font-size:13.5px;margin:12px 0 0">本版已实机复测：Qwen2.5-7B 真实对话、失败卡两种重试真实重跑、模型选择器键盘切换、自动生成 Word 后文件卡显示并点开启动 Word。已知尾巴和未逐项复测项见下方如实说明。</p>
 
     <div class="mode-grid" style="margin-top:26px">
       <article class="mode-card simple">
@@ -630,7 +630,7 @@
       <div class="step">
         <div class="num" aria-hidden="true">01</div>
         <h3>下载并打开</h3>
-        <p>点本页下载按钮即可从 GitHub Release 直接下载 v4.2.4 的 exe（约 113 MB），下载后打开。SHA256 见 Release在本页下载区，运行前建议先核对；也可以到 <a href="https://github.com/oscarloveko/PerchLM/releases/tag/v4.2.4">Release 页面</a> 查看全部文件。</p>
+        <p>点本页下载按钮即可从 GitHub Release 直接下载 v4.2.4 的 exe（约 113 MB），下载后打开。SHA256 在本页下载区，运行前建议先核对；也可以到 <a href="https://github.com/oscarloveko/PerchLM/releases/tag/v4.2.4">Release 页面</a> 查看全部文件。</p>
         <div class="branch" aria-hidden="true"></div>
       </div>
       <div class="step">
@@ -777,7 +777,7 @@
           <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.9"/><path d="M9 21h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
           <div>
             <strong>后端、核显与本轮未验证项</strong>
-            <p>性能只实测过 Vulkan 后端，CUDA 版 llama.cpp 的层数与速度未验证；没有核显真机，轻薄本/共享内存结论可信度更低。v4.2.4 本轮未实测：真实模型启动/对话（模型切换用注入的假 switcher 验证回调与落盘，未真机拉起模型）、真实下载/断点续传、联网搜索、插件启用开关（验证机无插件）、量化全流程。消息正文与会话列表仍是桥接实现，不是最终形态。</p>
+            <p>性能只实测过 Vulkan 后端，CUDA 版 llama.cpp 的层数与速度未验证；没有核显真机，轻薄本/共享内存结论可信度更低。v4.2.4 已实机复测真实对话、失败卡重试、模型切换与文件卡打开 Word；其余核心链路（联网、知识库、双模型、真实下载、量化、插件启停、会话导出/导入等）沿用上一版口径、未逐项复测。已知未闭环：文件卡「打开所在文件夹」曾定位到旧文件、下拉菜单最终动作未取得截图。</p>
           </div>
         </li>
         <li>
@@ -819,8 +819,8 @@
       <article class="dl-card">
         <div class="ver"><h3>PerchLM.exe</h3><span class="ver-tag">v4.2.4</span></div>
         <p class="desc">Windows 程序本体，内置 llama.cpp 引擎，v4.2.4 真实界面。下载后打开即可，再按硬件判定从模型市场多档模型里选适合你电脑的那一档。</p>
-        <div class="hash-box"><strong>文件大小：</strong>约 113 MB（118,969,001 字节）
-          <div class="hash-row"><code id="sha-exe">见下方校验文件</code><button class="copy-btn" type="button" data-copy="sha-exe">复制 SHA256</button></div>
+        <div class="hash-box"><strong>文件大小：</strong>约 113.5 MB（119,013,168 字节）
+          <div class="hash-row"><code id="sha-exe">f577ad451a834c08ce05319dd166f7c28dc070a21b0ae457137cfcb94c44f779</code><button class="copy-btn" type="button" data-copy="sha-exe">复制 SHA256</button></div>
         </div>
         <a class="btn btn-soon dl-btn" href="https://github.com/oscarloveko/PerchLM/releases/download/v4.2.4/PerchLM.exe" data-download="exe" aria-label="下载 PerchLM.exe v4.2.4（约 113 MB）">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -831,8 +831,8 @@
       <article class="dl-card">
         <div class="ver"><h3>便携版压缩包</h3><span class="ver-tag">v4.2.4</span></div>
         <p class="desc">压缩包形式（PerchLM_v4.2.4_portable.zip），适合放在移动硬盘或 U 盘里带走使用。内容与程序版一致，同样完全免费。</p>
-        <div class="hash-box"><strong>文件大小：</strong>112.9 MB（118,339,523 字节）
-          <div class="hash-row"><code id="sha-zip">f577ad451a834c08ce05319dd166f7c28dc070a21b0ae457137cfcb94c44f779</code><button class="copy-btn" type="button" data-copy="sha-zip">复制 SHA256</button></div>
+        <div class="hash-box"><strong>文件大小：</strong>112.9 MB（118,383,230 字节）
+          <div class="hash-row"><code id="sha-zip">7a6f3c065f0619f50e32ba90437da2fda557c808885b23afcc8ec53ddf2480c8</code><button class="copy-btn" type="button" data-copy="sha-zip">复制 SHA256</button></div>
         </div>
         <a class="btn btn-soon dl-btn" href="https://github.com/oscarloveko/PerchLM/releases/download/v4.2.4/PerchLM_v4.2.4_portable.zip" data-download="portable" aria-label="下载便携版压缩包 v4.2.4（112.9 MB）">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -843,10 +843,10 @@
       <article class="dl-card">
         <div class="ver"><h3>源码包</h3><span class="ver-tag">v4.2.4</span></div>
         <p class="desc">与 exe 同批打包的源码压缩包（PerchLM_v4.2.4_source.zip），满足 Qt / PySide6 的 LGPL 重链接义务；也可以直接到 GitHub 仓库看源码。</p>
-        <div class="hash-box"><strong>文件大小：</strong>30.6 MB（32,114,188 字节）
-          <div class="hash-row"><code id="sha-src">7a6f3c065f0619f50e32ba90437da2fda557c808885b23afcc8ec53ddf2480c8</code><button class="copy-btn" type="button" data-copy="sha-src">复制 SHA256</button></div>
+        <div class="hash-box"><strong>文件大小：</strong>30.9 MB（32,347,770 字节）
+          <div class="hash-row"><code id="sha-src">a5de91a468ba3fd219fb29476ee13ffe9391b92ede25c758e1083138591641c8</code><button class="copy-btn" type="button" data-copy="sha-src">复制 SHA256</button></div>
         </div>
-        <a class="btn btn-soon dl-btn" href="https://github.com/oscarloveko/PerchLM/releases/download/v4.2.4/PerchLM_v4.2.4_source.zip" data-download="source" aria-label="下载源码包 v4.2.4（30.6 MB）">
+        <a class="btn btn-soon dl-btn" href="https://github.com/oscarloveko/PerchLM/releases/download/v4.2.4/PerchLM_v4.2.4_source.zip" data-download="source" aria-label="下载源码包 v4.2.4（30.9 MB）">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           立即下载 v4.2.4
         </a>
@@ -887,7 +887,7 @@
       </details>
       <details>
         <summary>v4.2.4 界面有什么变化？参数都去哪了？</summary>
-        <p class="a">v4.2.4 的界面按确认的视觉稿代码化套用：8 个页面统一成炭灰三级 + 暖白 + 墨绿 #46A58A 设计系统，图标导航、硬件胶囊、统一输入卡片、高级模式抽屉、空状态示例任务卡、透明品牌图标。这一版还修复了上一轮验收的 7 个问题：模型选择器列出本地库真实模型并可切换保持、高级面板只留一套且不再被裁切、市场卡片恢复描述、对话 Markdown 正常渲染、内部路径不再暴露、品牌图标随包、简洁模式收起高级控件。默认仍只留普通用户需要看的东西，参数、日志、术语都没删——打开「高级模式」就全部回来。性能数字仍是 v4.1.2 的单机单模型实测，本版未重测；真实模型启动/对话、真实下载、联网、插件启停、量化本轮未实测。</p>
+        <p class="a">v4.2.4 的界面按确认的视觉稿代码化套用：8 个页面统一成炭灰三级 + 暖白 + 墨绿 #46A58A 设计系统，图标导航、硬件胶囊、统一输入卡片、高级模式抽屉、空状态示例任务卡、透明品牌图标。这一版还修复了上一轮验收的 7 个问题：模型选择器列出本地库真实模型并可切换保持、高级面板只留一套且不再被裁切、市场卡片恢复描述、对话 Markdown 正常渲染、内部路径不再暴露、品牌图标随包、简洁模式收起高级控件。默认仍只留普通用户需要看的东西，参数、日志、术语都没删——打开「高级模式」就全部回来。性能数字仍是 v4.1.2 的单机单模型实测，本版未重测；本版实机复测了真实对话、失败卡重试、模型切换和文件卡打开，其余链路未逐项复测，详见如实说明。</p>
       </details>
       <details>
         <summary>任务没做完会怎么样？会不会假装成功？</summary>
@@ -907,7 +907,7 @@
       </details>
       <details>
         <summary>v4.2.4 在哪里下载？</summary>
-        <p class="a">exe 已经打包好（v4.2.4，约 113 MB），SHA256 见 Release在下载区：<code style="word-break:break-all">a5de91a468ba3fd219fb29476ee13ffe9391b92ede25c758e1083138591641c8</code>。本页下载区的三个按钮（exe / 便携包 / 源码包）都是 GitHub Release 直链，点开即下载；也可以到 <a href="https://github.com/oscarloveko/PerchLM/releases/tag/v4.2.4">v4.2.4 Release 页面</a> 查看全部附件与发布说明。</p>
+        <p class="a">exe 已经打包好（v4.2.4，约 113.5 MB），SHA256：<code style="word-break:break-all">f577ad451a834c08ce05319dd166f7c28dc070a21b0ae457137cfcb94c44f779</code>。本页下载区的三个按钮（exe / 便携包 / 源码包）都是 GitHub Release 直链，点开即下载；也可以到 <a href="https://github.com/oscarloveko/PerchLM/releases/tag/v4.2.4">v4.2.4 Release 页面</a> 查看全部附件与发布说明。</p>
       </details>
       <details>
         <summary>遇到问题怎么办？</summary>
